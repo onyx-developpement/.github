@@ -49,7 +49,7 @@ Un plan est obligatoire avant toute création ou modification, sauf modification
 Ne pas trancher seul, poser la question avec les options :
 
 - **Permission :** réutiliser une permission existante (en proposer une pertinente) ou en créer une. À chaque ajout, y compris mineur.
-- **Contrat d'API :** nom et forme d'un champ ou d'un paramètre, compatibilité avec l'ancien contrat.
+- **Contrat d'API :** nom et forme d'un champ ou d'un paramètre. Changement compatible : même URL. Rupture : nouvel endpoint `/api/v{n+1}/...`, ancien déprécié et inchangé (voir « Versionnement des endpoints » des instructions API). Tout nouvel endpoint commence en `/api/v1/...`.
 - **Flyway :** modifier, regrouper ou renuméroter un script appliqué.
 - **Chaîne de données :** la fonctionnalité doit-elle alimenter Debezium et Fabric ? Si oui, déléguer à `schema-change-end-to-end` à l'étape 8.
 - **Fonctionnalité manquante dans un socle :** corriger le socle (étape 6) ou contourner.

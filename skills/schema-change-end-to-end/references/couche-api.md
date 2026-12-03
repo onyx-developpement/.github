@@ -16,7 +16,7 @@ Suivre les conventions du dépôt (`copilot-instructions.md`). Points propres à
 - **DTO** (`definition`) : un DTO sert en entrée et en sortie. Un champ en lecture seule reste ignoré à l'écriture côté mapper. Retirer les imports de validation devenus inutiles.
 - **Mapper MapStruct** : `@BeanMapping(ignoreByDefault = true)`, un `@Mapping` par champ. Ajouter le champ dans les mappings lecture et écriture, et ne pas l'ajouter dans la mise à jour si la valeur est figée.
 - **Repository** : requêtes `@Query` avec le nom de colonne SQL, méthodes dérivées avec le nom du champ. Chercher aussi les contrôles d'utilisation (« existe-t-il des lignes qui référencent... ») dans les services d'autres référentiels.
-- **Interface de définition et contrôleur** : un paramètre de requête renommé doit l'être dans l'interface `IApiXxx`, le contrôleur, le service et les tests.
+- **Interface de définition et contrôleur** : un champ ou un paramètre de requête renommé ou supprimé est une rupture : l'ancien endpoint reste tel quel (déprécié), un endpoint `/api/v{n+1}/...` est ajouté dans l'interface `IApiXxx` avec ses DTO, le contrôleur, le service et les tests des deux versions.
 - Chercher toutes les occurrences avec le nom de colonne, le nom du champ et les noms de méthodes dérivées (`existsByXxx`, `findByXxx`).
 
 ## Tests

@@ -18,6 +18,7 @@ La documentation se met à jour dans la même évolution que le code, jamais « 
 
 ## Règles
 
+- Les routes se documentent avec leur version (`/api/v1/...`). Un endpoint déprécié figure dans le README avec sa route de remplacement, ses consommateurs connus et la condition de retrait.
 - Une permission ajoutée apparaît dans `docs/securite-roles.md` de la SPA, dans le tableau endpoint → permission du README de l'API et dans le contrat de domaine, avec la même orthographe.
 - Un paramètre de configuration ajouté apparaît dans la liste des clés de configuration du README de l'API.
 - Une page supprimée emporte sa documentation.

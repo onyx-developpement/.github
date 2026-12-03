@@ -38,6 +38,7 @@
 - Ne pas lancer en parallèle une édition et la commande qui la vérifie : elle lirait l'état d'avant
 - Relire un fichier avant de le modifier à nouveau : l'utilisateur ou un formateur a pu le changer entre deux demandes
 - Les recherches du workspace ne voient pas les dépôts voisins non ouverts : les lire en lecture seule avec le terminal, ou demander un workspace multi-racine
+- Une modification compatible d'un endpoint garde son URL ; une rupture de contrat crée un nouvel endpoint versionné (`/api/v{n+1}/...`) et laisse l'ancien inchangé et déprécié : voir « Versionnement des endpoints » des instructions API
 - Une évolution qui traverse plusieurs dépôts (base, API, SPA, réplication, Gold, modèle sémantique) suit le skill `schema-change-end-to-end`
 - Créer ou faire évoluer une SPA et son API métier (fonctionnalité, écran, paramétrage, rattachement à un domaine métier) suit le skill `spa-api-end-to-end`
 - Un fichier de domaine (`domains/`) se modifie uniquement dans le dépôt `.github`, jamais dans les copies des autres dépôts : la GitHub Action les y déploie. Une fois l'action passée, un `git pull` dans le dépôt concerné suffit à récupérer la copie à jour
