@@ -38,7 +38,7 @@ Un plan est obligatoire avant toute modification, sauf évolution triviale d'un 
 
 ## Étape 3 : décider du contrat et de la compatibilité
 
-- Changement de contrat API (champ renommé ou supprimé, paramètre de requête) : demander à l'utilisateur s'il l'expose tel quel ou s'il garde l'ancien contrat avec une traduction côté API. Ne pas décider seul.
+- Changement de contrat API : un champ ou un paramètre ajouté facultatif garde l'URL ; un champ ou un paramètre renommé ou supprimé est une rupture qui crée un endpoint `/api/v{n+1}/...`, l'ancien restant inchangé et déprécié (règle « Versionnement des endpoints » des instructions API). La SPA migre dans une évolution distincte. En cas de doute sur la nature du changement, poser la question.
 - Suppression de colonne : si une couche aval lit encore l'ancienne colonne (Gold, modèle sémantique), prévoir une dérivation par jointure plutôt qu'une rupture.
 - Rappeler l'ordre de déploiement : base, API, SPA, Debezium, bronze→silver, Gold, modèle sémantique.
 

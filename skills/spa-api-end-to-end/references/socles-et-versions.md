@@ -27,7 +27,7 @@ Dépôts dans `C:\dev\git\Maven\` : `maven-fr.nutriset.api`, `maven-fr.nutriset.
 
 ## Proxy
 
-Un endpoint manquant dans un `api-proxy-*` se corrige dans le proxy (nouvelle version), pas dans l'API métier. Voir [orchestration et modèles](./orchestration-et-modeles.md).
+Un endpoint manquant dans un `api-proxy-*` se corrige dans le proxy (nouvelle version), pas dans l'API métier. Un nouvel endpoint de proxy commence en `/api/v1/...` (version mineure du jar) ; une rupture crée `/api/v{n+1}/...` à côté de l'ancien déprécié, qui n'est retiré qu'en version majeure. Voir [orchestration et modèles](./orchestration-et-modeles.md).
 
 ## Ordre
 

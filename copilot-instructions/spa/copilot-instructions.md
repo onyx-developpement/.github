@@ -49,6 +49,7 @@ src/
 ## Services et contrat d'API
 
 - Un appel API se déclare dans `service/` en trois endroits : la classe décorée qui décrit l'appel (méthode HTTP, paramètres), la couche métier qui construit les DTO, et le mock. Les trois suivent le contrat de l'API : un champ ou un paramètre renommé côté API l'est partout.
+- L'API versionne ses endpoints dans l'URL (`/api/v1/...`) : la SPA appelle une version précise et ne migre vers la suivante que dans une évolution dédiée, lorsque l'ancienne route est dépréciée. Elle n'appelle jamais deux versions d'un même endpoint.
 - Le mock reproduit les règles de l'API (identifiants, validations, messages), sinon la SPA se comporte autrement en mode maquette.
 - Un champ n'est optionnel dans un type que si l'API peut réellement l'omettre, pas pour éviter de corriger des objets de test.
 - Une requête de mise à jour qui remplace l'état existant renseigne explicitement chaque champ : un oubli ferait perdre la valeur.

@@ -45,3 +45,4 @@ Le script `scripts/New-ApiSpaRepositories.ps1` enchaîne : dépôts GitHub, sque
   ```
 
 - Vérifier que les pipelines ADO utilisent `main` et que le ruleset `require-ci-status-check` est actif.
+- Routes de la nouvelle API : tout endpoint commence en `/api/v1/...` (règle « Versionnement des endpoints » des instructions API). Vérifier que le squelette généré respecte ce préfixe et le signaler à l'utilisateur sinon.

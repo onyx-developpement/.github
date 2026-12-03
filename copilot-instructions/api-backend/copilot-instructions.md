@@ -159,9 +159,21 @@ fabric:
 
 ## Contrat d'API
 
-- Renommer ou supprimer un champ de DTO ou un paramètre de requête est un changement de contrat : demander s'il est exposé tel quel ou masqué derrière l'ancien contrat, et le coordonner avec la SPA (modèle, services, mock).
+- Renommer ou supprimer un champ de DTO ou un paramètre de requête est une rupture de contrat : elle crée une nouvelle version de l'endpoint (section « Versionnement des endpoints »), l'ancien reste inchangé. La SPA migre dans une évolution distincte (modèle, services, mock).
 - Un champ en lecture seule (identifiant, horodatage, indicateur calculé) est mappé en lecture uniquement et ignoré à l'écriture.
 - Un champ ajouté à un DTO est ajouté dans chaque sens du mapper qui le concerne ; un champ figé après création n'entre pas dans le mapping de mise à jour.
+
+## Versionnement des endpoints
+
+Une modification compatible ne change pas l'URL ; une rupture crée un nouvel endpoint, pour ne provoquer aucune régression chez les consommateurs.
+
+- **Format** : la version se porte par endpoint, juste après `/api` (`/api/v1/...`, `/api/v2/...`). Une route existante sans numéro vaut v1 implicite et n'est pas renommée. Tout nouvel endpoint et toute nouvelle API commencent explicitement en `/api/v1/...`.
+- **Compatible, même URL, version mineure du jar de définition** : nouvel endpoint, nouveau champ de réponse, nouveau champ ou paramètre d'entrée facultatif. Un correctif sans changement de contrat est une version patch.
+- **Rupture, nouvel endpoint `/api/v{n+1}/<même ressource>`** : suppression ou renommage d'un champ ou d'un paramètre, changement de type ou de format, paramètre devenu obligatoire, validation plus stricte, changement de sémantique, de code HTTP ou d'erreur, nouvelle valeur d'enum en sortie, changement d'identifiant ou de clé. En cas de doute, traiter comme une rupture et poser la question à l'utilisateur.
+- **Ancien endpoint** : comportement et DTO strictement inchangés, `@Deprecated` et `@Operation(deprecated = true)` qui nomment la route de remplacement. Le README indique le remplacement, les consommateurs connus et la condition de retrait.
+- **Nouvelle version** : nouveaux DTO si la forme change (suffixe `V2DTO` seulement en cas de collision de nom), logique commune partagée dans le service, les deux versions testées.
+- **Retrait d'un endpoint déprécié** : uniquement sur demande explicite, une fois tous les consommateurs migrés (recherche dans l'organisation). C'est une version majeure du jar, comme le renommage d'un package ou d'un artefact.
+- **Consommateurs** (API métier, SPA, MES) : ils migrent dans une évolution distincte et n'appellent jamais deux versions d'un même endpoint.
 
 ## Paramétrage métier
 

@@ -16,7 +16,7 @@ SPA  ->  API métier  ->  api-proxy-<x>  ->  système externe (M3, Jira...)
 2. Injecter l'interface `definition/IApiProxyXxx` du proxy ; elle porte `@RestResource(urlConfigKey="api.proxy-<x>.url", aadOAuthClientRegistrationId=…)`.
 3. Déclarer l'URL `api.proxy-<x>.url` dans `static/application-{env}.yml` du dépôt `configuration`, pour chaque environnement.
 4. Le client OAuth (`aadOAuthClientRegistrationId`) suppose une inscription et un rôle côté Entra ID : action manuelle à lister.
-5. Si l'endpoint ou le champ nécessaire manque dans le proxy, le proxy évolue (nouvelle version, voir [socles et versions](./socles-et-versions.md)).
+5. Si l'endpoint ou le champ nécessaire manque dans le proxy, le proxy évolue (nouvelle version, voir [socles et versions](./socles-et-versions.md)). Il évolue sans casser : une rupture crée un endpoint `/api/v{n+1}/...` et le consommateur migre dans une évolution distincte.
 
 Le motif `repository/IApiXxx` n'est valable que pour un proxy qui appelle une application externe ; ce n'est pas la façon d'appeler un autre proxy de l'organisation.
 

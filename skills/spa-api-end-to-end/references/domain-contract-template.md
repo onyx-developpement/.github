@@ -36,7 +36,7 @@ Une puce par règle, énoncée comme une contrainte vérifiable : ce que l'API r
 ## Contrat API et SPA
 
 - DTO exposés à la SPA et leurs champs notables.
-- Endpoints : méthode, route, permission requise.
+- Endpoints : méthode, route avec sa version (`/api/v1/...`), permission requise ; endpoints dépréciés avec leur remplacement.
 - Permissions du domaine et rôle qui les porte.
 - Paramètres gérés par les utilisateurs métier : table, endpoints, écran.
 - Appels aux proxies : quel proxy, pour quelle donnée.
