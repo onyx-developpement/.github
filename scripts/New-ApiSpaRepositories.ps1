@@ -42,6 +42,9 @@ param(
     [ValidateSet('PartoutSaufOT', 'InterneSaufOT', 'OTUniquement')]
     [string]$WafPreset,
 
+    # Active le CORS d'App Service sur le module API (webapp.enable_cors).
+    [switch]$EnableCors,
+
     # Affiche les modifications sans rien ecrire ni committer.
     [switch]$DryRun,
 
@@ -87,6 +90,7 @@ __WAF__
 
   webapp = {
     java_heap_size       = 100
+__CORS__
     asp_id               = var.app_service_plans.asp_linux_france___ASP__.id
     outbound_subnet      = var.vnet.subnets.snet_asp_outbound
     application_insights = var.log_analytics_workspace.application_insights.appi_modern_apps
@@ -203,6 +207,7 @@ function Get-NextWafIndex([string]$Kind) {
 
 function New-ModuleText([string]$Template, [string]$AspSuffix, [int]$Index) {
     $text = $Template.Replace('__UNDER__', $under).Replace('__PASCAL__', $pascal).Replace('__NAME__', $Name).Replace('__ASP__', $AspSuffix).Replace('__INDEX__', [string]$Index)
+    $text = $text -replace '(\r?\n)__CORS__(?=\r?\n)', $(if ($EnableCors) { '${1}    enable_cors          = true' } else { '' })
     if ($script:WafBlock) { $text = $text.Replace('__WAF__', $script:WafBlock) }
     else { $text = $text -replace '\r?\n\r?\n__WAF__', '' }
     (($text -replace "`r?`n", "`r`n") + "`r`n")

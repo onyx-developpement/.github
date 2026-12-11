@@ -1,0 +1,25 @@
+{
+  "folders": [
+    { "name": "api-extranet", "path": "../../API Backend/api-extranet" },
+    { "name": "spa-extranet", "path": "../../SPA/spa-extranet" },
+    { "name": "api-proxy-m3", "path": "../../API Backend/api-proxy-m3" },
+    { "name": "api-proxy-ion", "path": "../../API Backend/api-proxy-ion" },
+    { "name": "api-proxy-msgraph", "path": "../../API Backend/api-proxy-msgraph" },
+    { "name": "api-mail", "path": "../../API Backend/api-mail" },
+    { "name": "api-wfp", "path": "../../API Backend/api-wfp" },
+    { "name": "configuration", "path": "../../TransverseSI/configuration" },
+    { "name": ".github (organisation)", "path": ".." }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.git": true,
+      "**/target": true,
+      "**/node_modules": true
+    },
+    "search.exclude": {
+      "**/target": true,
+      "**/node_modules": true,
+      "**/.stubs": true
+    }
+  }
+}
