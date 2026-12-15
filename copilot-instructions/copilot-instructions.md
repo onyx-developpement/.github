@@ -28,6 +28,7 @@
 - Ne jamais faire de commit automatiquement : les commits doivent toujours être initiés explicitement par le développeur
 - Ne jamais pousser, réécrire l'historique ni supprimer une branche sans demande explicite
 - Ne jamais modifier la production (configuration, fichiers, déploiement) sans demande explicite, et le signaler dans le compte rendu
+- `.vscode/` : seul `settings.json` est versionné (réglages partagés), plus `extensions.json` dans les SPA. Le `.gitignore` contient `.vscode/*` puis `!.vscode/settings.json` : avec `.vscode/` (dossier entier ignoré), l'exception ne fonctionne pas. Les réglages personnels ou locaux vont dans les paramètres utilisateur de VS Code, jamais dans `.vscode/settings.json`
 
 ### Méthode de travail de Copilot
 
@@ -41,6 +42,7 @@
 - Une modification compatible d'un endpoint garde son URL ; une rupture de contrat crée un nouvel endpoint versionné (`/api/v{n+1}/...`) et laisse l'ancien inchangé et déprécié : voir « Versionnement des endpoints » des instructions API
 - Une évolution qui traverse plusieurs dépôts (base, API, SPA, réplication, Gold, modèle sémantique) suit le skill `schema-change-end-to-end`
 - Créer ou faire évoluer une SPA et son API métier (fonctionnalité, écran, paramétrage, rattachement à un domaine métier) suit le skill `spa-api-end-to-end`
+- Un skill par responsabilité : création `new-api`, `new-spa` (les deux en un run : `new-api-spa`), base `new-postgresql-database` ; évolution d'un seul dépôt `update-api`, `update-spa`
 - Un fichier de domaine (`domains/`) se modifie uniquement dans le dépôt `.github`, jamais dans les copies des autres dépôts : la GitHub Action les y déploie. Une fois l'action passée, un `git pull` dans le dépôt concerné suffit à récupérer la copie à jour
 - Fichiers temporaires dans un dossier temporaire hors du dépôt, supprimés en fin de tâche ; le signaler si la suppression échoue
 - Pas de document Markdown de synthèse non demandé. Un commentaire dit ce que le code ne montre pas, en une ligne, sans raconter la modification

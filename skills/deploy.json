@@ -1,4 +1,7 @@
 {
   "schema-change-end-to-end": { "topics": ["api", "spa", "data", "config"] },
-  "spa-api-end-to-end": { "topics": ["api", "spa", "config", "maven", "npm"] }
+  "spa-api-end-to-end": { "topics": ["api", "spa", "config", "maven", "npm"] },
+  "update-api": { "topics": ["api"] },
+  "update-spa": { "topics": ["spa"] },
+  "new-postgresql-database": { "topics": ["api"] }
 }

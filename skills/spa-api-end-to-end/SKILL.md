@@ -13,8 +13,8 @@ Pour un changement de table ou de colonne (Flyway, Debezium, Gold, modèle séma
 
 | Situation | Procédure |
 |---|---|
-| Fonctionnalité nouvelle ou évolution dans une SPA et une API qui existent | Étapes 1 à 11 |
-| Nouvelle SPA, nouvelle API métier ou nouvel `api-proxy` | Lire d'abord la [checklist de création](./references/creation-checklist.md) : tout ce qui est manuel (dépôts, topics, app registration, Terraform, pipelines) est à lister pour l'utilisateur, puis étapes 1 à 11 |
+| Fonctionnalité nouvelle ou évolution dans une SPA et une API qui existent | Étapes 1 à 11 ; chaque dépôt avec `update-api` et `update-spa` |
+| Nouvelle SPA, nouvelle API métier ou nouvel `api-proxy` | Créer d'abord avec `new-api`, `new-spa` ou `new-api-spa` (base : `new-postgresql-database`), en s'appuyant sur la [checklist de création](./references/creation-checklist.md), puis étapes 1 à 11 |
 
 Demander à l'utilisateur de confirmer la situation si elle n'est pas évidente.
 
@@ -80,8 +80,8 @@ Valider chaque couche avant la suivante :
 1. **Socles** (npm, Maven) et **proxies** : version publiée avant d'être consommée.
 2. **Configuration** : dépôt `configuration`, les permissions avant l'API (elle refuse de démarrer si une permission n'est accordée à aucun rôle, dans les trois environnements). Production seulement sur demande explicite.
 3. **Base** : migration Flyway des tables de paramétrage.
-4. **API métier** : entité, DTO propres à la SPA, mapper, service, appel des proxies, contrôleur et permissions, tests. Voir la couche API du skill `schema-change-end-to-end`.
-5. **SPA** : modèle, `ApiControleGestion`, `BusinessService`, mock, page, route verrouillée par `RequirePermission`, entrée de menu, tests. Voir la couche SPA du skill `schema-change-end-to-end`.
+4. **API métier** : skill `update-api` (entité, DTO propres à la SPA, mapper, service, appel des proxies, contrôleur et permissions, secrets, tests).
+5. **SPA** : skill `update-spa` (modèle, classe d'API, couche métier, mock, page, route verrouillée par `RequirePermission`, entrée de menu, tests).
 6. **Chaîne de données** si décidée à l'étape 4 : suivre `schema-change-end-to-end` à partir de son étape 1.
 
 ## Étape 9 : documenter

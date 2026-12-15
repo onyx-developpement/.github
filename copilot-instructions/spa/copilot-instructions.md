@@ -49,6 +49,7 @@ src/
 ## Services et contrat d'API
 
 - Un appel API se déclare dans `service/` en trois endroits : la classe décorée qui décrit l'appel (méthode HTTP, paramètres), la couche métier qui construit les DTO, et le mock. Les trois suivent le contrat de l'API : un champ ou un paramètre renommé côté API l'est partout.
+- Si le dépôt a un script `generate:api` (commande `nutriset-generate-api` du socle `@nutriset/react`), la classe décorée et ses modèles sont générés depuis l'OpenAPI de l'API lancée en local (`/docs/open-api`) : relancer `npm run generate:api` après chaque changement d'API, ne jamais modifier à la main un fichier portant l'en-tête « Généré par nutriset-generate-api ». Un type faux (champ optionnel, binaire) se corrige côté API (`@Schema(requiredMode = REQUIRED)`, `@NotNull`), pas dans le fichier généré. La couche métier et le mock restent écrits à la main et doivent compiler contre les types générés.
 - L'API versionne ses endpoints dans l'URL (`/api/v1/...`) : la SPA appelle une version précise et ne migre vers la suivante que dans une évolution dédiée, lorsque l'ancienne route est dépréciée. Elle n'appelle jamais deux versions d'un même endpoint.
 - Le mock reproduit les règles de l'API (identifiants, validations, messages), sinon la SPA se comporte autrement en mode maquette.
 - Un champ n'est optionnel dans un type que si l'API peut réellement l'omettre, pas pour éviter de corriger des objets de test.

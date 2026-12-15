@@ -147,6 +147,21 @@ fabric:
       item-id: ${fabric-etl-commandes-item-id}
 ```
 
+### Secrets Key Vault : package `fr.nutriset.spring.azure:keyvault`
+
+Dès que l'API lit un secret Key Vault, ajouter le module du socle dans le profil `app-dependencies` du `pom.xml` s'il n'y est pas (version gérée par le parent `fr.nutriset:api`, ne pas la préciser) :
+
+```xml
+<dependency>
+    <groupId>fr.nutriset.spring.azure</groupId>
+    <artifactId>keyvault</artifactId>
+</dependency>
+```
+
+- Il charge les secrets du coffre comme propriétés Spring avec l'identité managée (`spring-cloud-azure-starter-keyvault-secrets`) : sans lui, `${nom-du-secret}` n'est pas résolu. Ne pas réimplémenter de client Key Vault.
+- Le module Terraform de l'API (`azure-infrastructure`, test et prod) doit porter `key_vault = var.key_vault` : sans lui, `AZURE_KEYVAULT_ENABLED=false` et l'identité n'a pas accès au coffre.
+- Le nom du secret est en minuscules avec tirets (Key Vault refuse les points). Le créer dans le coffre (test `kv-nutriset-003`, prod `kv-nutriset-002`) est une action manuelle à lister dans le compte rendu.
+
 ## Migrations SQL (Flyway)
 
 - Faire **le moins de scripts de migration possible** pour une évolution donnée : regrouper dans un seul script tout ce qui peut l'être plutôt que de multiplier les fichiers `Vxx__*.sql`.
@@ -174,6 +189,7 @@ Une modification compatible ne change pas l'URL ; une rupture crée un nouvel en
 - **Nouvelle version** : nouveaux DTO si la forme change (suffixe `V2DTO` seulement en cas de collision de nom), logique commune partagée dans le service, les deux versions testées.
 - **Retrait d'un endpoint déprécié** : uniquement sur demande explicite, une fois tous les consommateurs migrés (recherche dans l'organisation). C'est une version majeure du jar, comme le renommage d'un package ou d'un artefact.
 - **Consommateurs** (API métier, SPA, MES) : ils migrent dans une évolution distincte et n'appellent jamais deux versions d'un même endpoint.
+- **Contrôle en CI** (parent `fr.nutriset:api` >= 2.4.0) : japicmp compare le jar de définition à la dernière version publiée et casse le build si la version du pom ne suit pas ces règles (ajout sans version mineure, rupture sans version majeure). Vérifier en local avec `mvn clean verify -P definition` ; ne jamais passer `-Djapicmp.skip`, monter la version du pom.
 
 ## Paramétrage métier
 
@@ -209,6 +225,8 @@ Une modification compatible ne change pas l'URL ; une rupture crée un nouvel en
 - Pour surcharger un stub défini dans `setUp`, utiliser `doReturn(...).when(mock).méthode(...)` : un `when(...)` rappelle le stub existant et peut lever une exception
 - `findById` est ambigu (entier ou publisher) : utiliser `any(Integer.class)` dans les stubs
 - Un test d'intégration en échec doit être comparé à l'état d'origine avant de l'attribuer à la modification ; s'il échouait déjà, le signaler sans le corriger hors périmètre
+- Les règles ArchUnit du socle (`fr.nutriset.spring:archunit-rules`, classe `NutrisetArchitectureTest`) s'exécutent avec les tests (parent >= 2.4.0) : suffixes DTO/Controller/Mapper/Service, packages, `@PreAuthorize` et `@Operation` sur chaque endpoint (endpoint public = `@PreAuthorize("permitAll()")`), aucun `block()`. Une modification ne crée aucun nouvel avertissement `[WARNING] ArchUnit` ; une API sans violation passe `<nutriset.archunit.strict>true</nutriset.archunit.strict>` dans son pom. Lancer seules : `mvn -P app-dependencies,webapp test "-Dtest=NutrisetArchitectureTest"`
+- La couverture JaCoCo est produite dans `target/site/jacoco/` et publiée dans Azure DevOps, sans seuil
 - **Toujours lancer Maven avec les profils `app-dependencies,webapp`** (ex : `mvn -P app-dependencies,webapp test`), et sous PowerShell mettre les propriétés `-D` entre guillemets (ex : `"-Dtest=!MonTestIT"`), sinon :
     - le profil `app-dependencies` (ce pom) n'étant pas actif par défaut, les dépendances internes manquent à la compilation ;
     - le profil `definition` du parent `fr.nutriset:api`, actif par défaut (`activeByDefault`), force `<skip>true</skip>` sur `testCompile` (utilisé pour publier un jar « définition » sans tests) — seule l'activation explicite du profil `webapp` du parent le désactive.
@@ -216,7 +234,7 @@ Une modification compatible ne change pas l'URL ; une rupture crée un nouvel en
 ## Sécurité
 
 - Valider toutes les entrées avec Bean Validation (`@Valid`, `@NotNull`, etc.)
-- Secrets via variables d'environnement, jamais en dur dans le code
+- Secrets dans Key Vault, jamais en dur dans le code ni en clair dans la configuration (voir « Secrets Key Vault »)
 
 ### Autorisation : rôles et permissions
 

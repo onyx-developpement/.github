@@ -1,16 +1,26 @@
 ---
 name: new-api-spa
-description: "Créer une nouvelle paire de dépôts api-<nom> / spa-<nom> de bout en bout : dépôts GitHub, squelette (archetype Maven, npm create @nutriset/react-spa), pipelines Azure DevOps, ruleset, modules Terraform dans azure-infrastructure et pull requests. À utiliser pour démarrer une nouvelle application, une nouvelle API ou une nouvelle SPA. Mots-clés : nouvelle API, nouvelle SPA, nouveau projet, scaffold, création de dépôt, Fortiweb, WAF, pipeline."
+description: "Créer une nouvelle application complète, paire de dépôts api-<nom> / spa-<nom>, en un seul run : dépôts GitHub, squelettes, pipelines Azure DevOps, ruleset, modules Terraform dans azure-infrastructure et pull requests, puis base, API et SPA par les skills dédiés. Pour une API seule utiliser new-api, pour une SPA seule new-spa. Mots-clés : nouvelle application, nouveau projet, paire API SPA, scaffold, création de dépôts."
 ---
 
 # Création d'une paire api-<nom> / spa-<nom>
+
+Orchestrateur : chaque partie a son skill, ce skill ne fait que les enchaîner.
+
+| Étape | Skill |
+|---|---|
+| Dépôts, squelettes et Terraform des deux applications (un run du script, ci-dessous) | ici |
+| Compléter le squelette de l'API | `new-api`, sections « Compléter le squelette » et « Après l'apply Terraform » |
+| Base PostgreSQL | `new-postgresql-database` |
+| Compléter le squelette de la SPA, second run `-LinkApi` | `new-spa` |
+| Premières fonctionnalités | `spa-api-end-to-end`, `update-api`, `update-spa` |
 
 Le script `scripts/New-ApiSpaRepositories.ps1` enchaîne : dépôts GitHub, squelette, pipelines ADO, ruleset, PR d'init, modules Terraform (prod et test) et PR infra.
 
 ## Procédure
 
 1. Demander le nom (minuscules, chiffres, tirets, commence par une lettre). Ne jamais le deviner.
-2. Demander ce qui est à créer : API, SPA ou les deux (`-Only Api|Spa`).
+2. Confirmer que les deux sont à créer ; sinon basculer sur `new-api` ou `new-spa`.
 3. Demander l'exposition Fortiweb si elle n'est pas donnée : `PartoutSaufOT`, `InterneSaufOT` ou `OTUniquement` (`-WafPreset`).
 4. Demander si l'API est utilisée par d'autres API Java (`-DefinitionPipeline $true|$false`).
 5. Lancer d'abord un essai à blanc et en montrer le résultat :
@@ -37,12 +47,5 @@ Le script `scripts/New-ApiSpaRepositories.ps1` enchaîne : dépôts GitHub, sque
 ## Après l'exécution
 
 - Relire et merger les PR : init api/spa, puis infra.
-- OAuth2 : l'API expose le scope `Api<Nom>.All` ; la SPA reçoit `api_identifier_uri` et `groups_to_assign` de `var.apis.api_<nom>` (avec `-Only Spa`, l'API doit déjà exister dans `azure-infrastructure`). Ajouter les `app_roles` de l'API si besoin.
-- Second run, une fois la PR infra mergée et appliquée : le `client_id` de l'API n'est connu qu'après l'apply, d'où une PR séparée pour les `api_accesses` de la SPA. Faire un essai à blanc, demander confirmation, puis lancer sans `-DryRun` :
-
-  ```powershell
-  .\scripts\New-ApiSpaRepositories.ps1 -Name <nom> -LinkApi -DryRun
-  ```
-
-- Vérifier que les pipelines ADO utilisent `main` et que le ruleset `require-ci-status-check` est actif.
-- Routes de la nouvelle API : tout endpoint commence en `/api/v1/...` (règle « Versionnement des endpoints » des instructions API). Vérifier que le squelette généré respecte ce préfixe et le signaler à l'utilisateur sinon.
+- OAuth2 : l'API expose le scope `Api<Nom>.All` ; la SPA reçoit `api_identifier_uri` et `groups_to_assign` de `var.apis.api_<nom>`.
+- Enchaîner les skills du tableau : `new-api` (squelette, app roles), `new-postgresql-database` si l'API a une base (script `Add-ApiDatabase.ps1`, après merge de la PR infra de l'API), `new-spa` (squelette, second run `-LinkApi` une fois l'apply fait).
