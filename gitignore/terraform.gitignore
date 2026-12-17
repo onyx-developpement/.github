@@ -1,0 +1,17 @@
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Fichiers de variables : peuvent contenir des secrets
+*.tfvars
+
+# Surcharges locales
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Configuration du CLI
+.terraformrc
+terraform.rc

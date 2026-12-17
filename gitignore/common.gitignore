@@ -1,0 +1,10 @@
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs : seul .vscode/settings.json est versionné
+.vscode/*
+!.vscode/settings.json
+.idea
+*.sw?

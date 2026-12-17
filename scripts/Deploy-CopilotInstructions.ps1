@@ -17,6 +17,10 @@
       un des topics listés (si `topics` est renseigné). L'ancien format { "nom": ["spa"] } reste lu comme une liste d'équipes.
     - domains/<nom>/ : déployé dans .github/domains/ des dépôts portant le topic `domain-<nom>`, ou `domain-all` pour
       recevoir tous les domaines (dépôt de configuration, par exemple).
+    - gitignore/deploy.json : même sélecteur ; chaque entrée <nom> désigne le fragment gitignore/<nom>.gitignore.
+      Les fragments retenus forment un bloc géré, placé en tête du .gitignore du dépôt entre deux marqueurs.
+      Le reste du fichier (règles propres au dépôt) est conservé après le bloc, donc prioritaire ; ses lignes
+      identiques à une règle du bloc sont retirées, ainsi que les commentaires qui les précédaient.
     Les dépôts sans équipe sont trouvés par leurs topics (lecture de tous les dépôts non archivés de l'organisation).
     Un fichier identique à celui du dépôt n'est pas réécrit (pas de commit inutile).
     Un fichier retiré d'une ressource, ou un topic retiré d'un dépôt, ne supprime rien dans les dépôts.
@@ -78,6 +82,16 @@ $script:DomainsDir = if ($Env:GITHUB_WORKSPACE) {
 } else {
     Join-Path (Join-Path $PSScriptRoot "..") "domains"
 }
+$script:GitignoreDir = if ($Env:GITHUB_WORKSPACE) {
+    Join-Path $Env:GITHUB_WORKSPACE "gitignore"
+} else {
+    Join-Path (Join-Path $PSScriptRoot "..") "gitignore"
+}
+# Marqueurs reconnus par leur préfixe : ne pas modifier ces préfixes, sinon le bloc des dépôts ne serait plus retrouvé
+$script:GitignoreStartPrefix = '# >>> Bloc gere par le depot .github'
+$script:GitignoreEndPrefix   = '# <<< Fin du bloc gere'
+$script:GitignoreStart = "$script:GitignoreStartPrefix de l'organisation (gitignore/) : ne pas modifier, il est ecrase a chaque deploiement"
+$script:GitignoreEnd   = "$script:GitignoreEndPrefix : regles propres au depot ci-dessous (prioritaires)"
 
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -241,6 +255,84 @@ function Get-DomainFiles {
     return $files
 }
 
+# Contenu d'un fichier du dépôt : '' s'il n'existe pas, $null si la lecture a échoué
+function Get-RepoFileContent {
+    param([string] $Repo, [string] $Path)
+
+    $raw = gh api "repos/$Repo/contents/$Path" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        if ("$raw" -match '"message"\s*:\s*"Not Found"') { return '' }
+        return $null
+    }
+    $existing = "$raw" | ConvertFrom-Json
+    if (-not $existing.content) { return $null }
+    return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($existing.content -replace '\s', '')))
+}
+
+# Bloc géré du .gitignore : fragments gitignore/<nom>.gitignore retenus par gitignore/deploy.json, dans l'ordre du manifeste
+function Get-GitignoreBlock {
+    param([string[]] $Teams, [string[]] $Topics)
+
+    $manifestPath = Join-Path $script:GitignoreDir "deploy.json"
+    if (-not (Test-Path $manifestPath)) { return $null }
+
+    $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $parts    = @()
+    foreach ($entry in $manifest.PSObject.Properties) {
+        if (-not (Test-Selector -Selector $entry.Value -Teams $Teams -Topics $Topics)) { continue }
+        $file = Join-Path $script:GitignoreDir "$($entry.Name).gitignore"
+        if (-not (Test-Path $file)) {
+            Write-GHALog 'warning' "Fragment introuvable : $file"
+            continue
+        }
+        $parts += "### $($entry.Name) ###`n" + ((Get-Content $file -Raw -Encoding UTF8) -replace "`r`n", "`n").Trim()
+    }
+    if ($parts.Count -eq 0) { return $null }
+    return (@($script:GitignoreStart) + $parts + @($script:GitignoreEnd)) -join "`n`n"
+}
+
+# .gitignore du dépôt = bloc géré puis règles propres au dépôt (ancien bloc retiré, doublons du bloc retirés)
+function Merge-Gitignore {
+    param([string] $Current, [string] $Block)
+
+    $lines = @(($Current -replace "`r`n", "`n") -split "`n")
+    $start = -1
+    $end   = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($start -lt 0 -and $lines[$i].StartsWith($script:GitignoreStartPrefix)) { $start = $i }
+        elseif ($start -ge 0 -and $lines[$i].StartsWith($script:GitignoreEndPrefix)) { $end = $i; break }
+    }
+    if ($start -ge 0 -and $end -gt $start) {
+        $before = if ($start -gt 0) { @($lines[0..($start - 1)]) } else { @() }
+        $after  = if ($end -lt $lines.Count - 1) { @($lines[($end + 1)..($lines.Count - 1)]) } else { @() }
+        $lines  = $before + $after
+    }
+
+    $managed    = @($Block -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
+    $paragraphs = @((($lines -join "`n").Trim()) -split "\n\s*\n")
+    $kept = foreach ($paragraph in $paragraphs) {
+        $pLines = @($paragraph -split "`n")
+        if (-not ($pLines | Where-Object { $managed -ccontains $_.Trim() })) { $paragraph.Trim(); continue }
+        # Une règle a été absorbée par le bloc : on ne garde que les commentaires suivis d'une règle conservée
+        $remaining = [System.Collections.Generic.List[string]]::new()
+        $nextKept  = $false
+        for ($i = $pLines.Count - 1; $i -ge 0; $i--) {
+            $t = $pLines[$i].Trim()
+            if ($t.StartsWith('#')) {
+                if ($nextKept) { $remaining.Insert(0, $pLines[$i]) }
+            } elseif ($t) {
+                $nextKept = $managed -cnotcontains $t
+                if ($nextKept) { $remaining.Insert(0, $pLines[$i]) }
+            }
+        }
+        ($remaining -join "`n").Trim()
+    }
+
+    $localText = @($kept | Where-Object { $_ }) -join "`n`n"
+    if ($localText) { return "$Block`n`n$localText`n" }
+    return "$Block`n"
+}
+
 # ─── Main ─────────────────────────────────────────────────────────────────────
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "gh CLI introuvable." }
 
@@ -303,7 +395,7 @@ foreach ($slug in $slugs) {
 }
 
 Write-Output ""
-Write-Output "=== Skills, hooks et domaines (equipes et topics) ==="
+Write-Output "=== Skills, hooks, domaines et .gitignore (equipes et topics) ==="
 
 foreach ($repo in ((Get-OrgRepos).GetEnumerator() | Sort-Object Name)) {
     $repoName = $repo.Name
@@ -316,6 +408,17 @@ foreach ($repo in ((Get-OrgRepos).GetEnumerator() | Sort-Object Name)) {
     $files  = @(Get-ManifestFiles -Root $script:SkillsDir -TargetRoot '.github/skills' -IncludeName -Teams $teams -Topics $topics) +
               @(Get-ManifestFiles -Root $script:HooksDir  -TargetRoot '.github/hooks' -Teams $teams -Topics $topics) +
               @(Get-DomainFiles -Topics $topics)
+
+    $gitignoreBlock = Get-GitignoreBlock -Teams $teams -Topics $topics
+    if ($gitignoreBlock) {
+        $current = Get-RepoFileContent -Repo $repoName -Path '.gitignore'
+        if ($null -eq $current) {
+            Write-GHALog 'warning' "[ERREUR] $repoName (.gitignore illisible, non deploye)"
+            $totalFail++
+        } else {
+            $files += [pscustomobject]@{ Target = '.gitignore'; Content = (Merge-Gitignore -Current $current -Block $gitignoreBlock) }
+        }
+    }
     if ($files.Count -eq 0) { continue }
 
     $ok = $true

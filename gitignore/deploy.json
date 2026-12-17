@@ -1,0 +1,7 @@
+{
+  "common": { "topics": ["api", "spa", "data", "config", "maven", "npm", "react", "terraform"] },
+  "maven": { "topics": ["api", "maven"] },
+  "node": { "topics": ["spa", "npm", "react"] },
+  "fabric": { "topics": ["data"] },
+  "terraform": { "topics": ["terraform", "config"] }
+}

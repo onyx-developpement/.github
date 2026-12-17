@@ -8,6 +8,7 @@ on:
       - 'skills/**'
       - 'hooks/**'
       - 'domains/**'
+      - 'gitignore/**'
       - 'scripts/Deploy-CopilotInstructions.ps1'
   workflow_dispatch:
     inputs:
@@ -44,7 +45,7 @@ jobs:
         run: |
           changed=$(git diff --name-only HEAD^ HEAD)
           # Fichier racine, skills ou script modifié : valeur vide = toutes les équipes
-          if echo "$changed" | grep -qE '^(copilot-instructions/copilot-instructions\.md|skills/|hooks/|domains/|scripts/Deploy-CopilotInstructions\.ps1)'; then
+          if echo "$changed" | grep -qE '^(copilot-instructions/copilot-instructions\.md|skills/|hooks/|domains/|gitignore/|scripts/Deploy-CopilotInstructions\.ps1)'; then
             teams=""
             echo "Fichier commun, skill ou script modifie : toutes les equipes"
           else
